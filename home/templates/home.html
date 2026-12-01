@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>daydream. | Design Inspiration</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #fff9f4;
+    color: #503d38;
+}
+
+nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 25px 8%;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: bold;
+    color: #b96e60;
+}
+
+nav a {
+    text-decoration: none;
+    color: #72534c;
+    margin-left: 25px;
+}
+
+.hero {
+    text-align: center;
+    padding: 85px 20px 65px;
+    background: linear-gradient(135deg, #ffe1d5, #fff0c9, #fbd6d8);
+}
+
+.hero h1 {
+    font-size: 48px;
+    margin-bottom: 15px;
+}
+
+.hero p {
+    font-size: 17px;
+    margin-bottom: 30px;
+    color: #80645b;
+}
+
+.search-box {
+    display: flex;
+    max-width: 600px;
+    margin: auto;
+    background: white;
+    padding: 8px;
+    border-radius: 40px;
+    box-shadow: 0 5px 20px #d9b5a555;
+}
+
+.search-box input {
+    flex: 1;
+    border: none;
+    outline: none;
+    padding: 15px 20px;
+    font-size: 15px;
+    background: transparent;
+}
+
+.search-box button {
+    border: none;
+    background: #c98275;
+    color: white;
+    padding: 14px 25px;
+    border-radius: 30px;
+    cursor: pointer;
+}
+
+.categories {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 35px 15px;
+}
+
+.categories button {
+    border: 1px solid #e9c8bd;
+    background: white;
+    padding: 11px 22px;
+    border-radius: 25px;
+    cursor: pointer;
+    color: #79574e;
+}
+
+.categories button:hover {
+    background: #f4d5cb;
+}
+
+.section {
+    padding: 20px 8% 70px;
+}
+
+.section h2 {
+    font-size: 27px;
+    margin-bottom: 25px;
+}
+
+#status {
+    color: #9a766b;
+    margin-bottom: 20px;
+}
+
+.gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 25px;
+}
+
+.card {
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 5px 18px #b98c7830;
+}
+
+.card img {
+    width: 100%;
+    height: 280px;
+    object-fit: cover;
+    display: block;
+}
+
+.card p {
+    padding: 14px;
+    font-size: 14px;
+    color: #76574f;
+}
+
+#loadMore {
+    display: block;
+    margin: 35px auto;
+    padding: 13px 30px;
+    background: #c98275;
+    color: white;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+    background: #f9e4dc;
+    color: #79574e;
+    line-height: 1.8;
+}
+
+@media(max-width: 600px) {
+    .hero h1 {
+        font-size: 34px;
+    }
+
+    nav {
+        padding: 20px 5%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+    <div class="logo">daydream.</div>
+    <div>
+        <a href="#">Home</a>
+        <a href="#explore">Explore</a>
+    </div>
+</nav>
+
+<section class="hero">
+    <h1>Find Your Next<br>Design Inspiration</h1>
+    <p>A little place for big creative ideas.</p>
+
+    <div class="search-box">
+        <input type="text" id="searchInput"
+        placeholder="Search anything...">
+        <button onclick="searchImages()">Explore</button>
+    </div>
+</section>
+
+<div class="categories">
+    <button onclick="searchCategory('Fashion')">Fashion</button>
+    <button onclick="searchCategory('Architecture')">Architecture</button>
+    <button onclick="searchCategory('Flowers')">Flowers</button>
+    <button onclick="searchCategory('Interior design')">Interiors</button>
+    <button onclick="searchCategory('Technology')">Technology</button>
+    <button onclick="searchCategory('Photography')">Photography</button>
+    <button onclick="searchCategory('Nature')">Nature</button>
+</div>
+
+<section class="section" id="explore">
+    <h2>Explore Inspiration ✨</h2>
+    <p id="status">Discovering beautiful ideas...</p>
+    <div class="gallery" id="gallery"></div>
+    <button id="loadMore" onclick="loadMore()" style="display:none">
+        Load More
+    </button>
+</section>
+
+<footer>
+    <h3>daydream.</h3>
+    <p>Designed with creativity and sunshine.</p>
+    <p>Deepa | Batch 12 | 26009621</p>
+</footer>
+
+<script>
+let currentSearch = "dreamy sunset aesthetic";
+let currentOffset = 0;
+let loading = false;
+
+async function fetchImages(newSearch = false) {
+    if (loading) return;
+
+    if (newSearch) {
+        currentOffset = 0;
+        document.getElementById("gallery").innerHTML = "";
+    }
+
+    loading = true;
+    document.getElementById("status").innerText = "Finding inspiration...";
+
+    const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(currentSearch)}&gsrnamespace=6&gsrlimit=24&gsroffset=${currentOffset}&prop=imageinfo&iiprop=url&iiurlwidth=500&format=json&origin=*`;
+
+    try {
+        const response = await fetch(url);
+        const data = await response.json();
+
+        const gallery = document.getElementById("gallery");
+        const pages = data.query?.pages || {};
+        const images = Object.values(pages);
+
+        if (images.length === 0 && currentOffset === 0) {
+            document.getElementById("status").innerText =
+                "No images found. Try another search.";
+            document.getElementById("loadMore").style.display = "none";
+            return;
+        }
+
+        images.forEach(item => {
+            const image = item.imageinfo?.[0]?.thumburl;
+            if (!image) return;
+
+            const card = document.createElement("div");
+            card.className = "card";
+
+            const img = document.createElement("img");
+            img.src = image;
+            img.alt = item.title;
+            img.loading = "lazy";
+
+            const caption = document.createElement("p");
+            caption.textContent = item.title
+                .replace("File:", "")
+                .replaceAll("_", " ");
+
+            card.appendChild(img);
+            card.appendChild(caption);
+            gallery.appendChild(card);
+        });
+
+        currentOffset += images.length;
+
+        document.getElementById("status").innerText =
+            `Showing inspiration for "${currentSearch}"`;
+
+        document.getElementById("loadMore").style.display =
+            data.continue ? "block" : "none";
+
+    } catch (error) {
+        document.getElementById("status").innerText =
+            "Something went wrong. Please try again.";
+    } finally {
+        loading = false;
+    }
+}
+
+function searchImages() {
+    const input = document.getElementById("searchInput").value.trim();
+
+    if (!input) return;
+
+    currentSearch = input;
+    fetchImages(true);
+}
+
+function searchCategory(category) {
+    currentSearch = category;
+    document.getElementById("searchInput").value = category;
+    fetchImages(true);
+}
+
+function loadMore() {
+    fetchImages(false);
+}
+
+document.getElementById("searchInput").addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+        searchImages();
+    }
+});
+
+fetchImages(true);
+</script>
+
+</body>
+</html>
